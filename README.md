@@ -59,6 +59,11 @@ Without the file, the workflow uses the default OpenCover report pattern
 produces OpenCover reports, set `sonar.cs.opencover.reportsPaths` in the file
 to the matching pattern.
 
+For Microsoft.Testing.Platform projects using the .NET 11 SDK, set
+`sonar.cs.vscoveragexml.reportsPaths` to
+`**/sonar-test-results/**/coverage.xml`. With tests enabled, the workflow
+requests Microsoft coverage XML in a separate directory for each test module.
+
 ## GitVersion Warm-up
 On Linux, the workflow runs GitVersion's `GetVersion` target once after restore
 when the selected project has GitVersion enabled. This avoids the concurrent mutex initialization failure

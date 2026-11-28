@@ -327,7 +327,20 @@ jobs:
       run: |
         $artifactRoot = [IO.Path]::GetFullPath($env:ARTIFACTS_PATH, $env:GITHUB_WORKSPACE)
         $selector = if ([IO.Path]::GetExtension($env:BUILD_TARGET) -in '.sln', '.slnx') { '--solution' } else { '--project' }
-        dotnet test $selector $env:BUILD_TARGET -c Release --no-build --verbosity normal --coverage -p:UseArtifactsOutput=true "-p:ArtifactsPath=$artifactRoot"
+        $testArgs = @($selector, $env:BUILD_TARGET, '-c', 'Release', '--no-build', '--verbosity', 'normal',
+                      '-p:UseArtifactsOutput=true', "-p:ArtifactsPath=$artifactRoot")
+        $settingsPath = Join-Path $env:GITHUB_WORKSPACE 'SonarQube.Analysis.xml'
+        $coverageReport = if (Test-Path -LiteralPath $settingsPath -PathType Leaf) {
+            Select-Xml -LiteralPath $settingsPath -Namespace @{ sonar = 'http://www.sonarsource.com/msbuild/integration/2015/1' } -XPath "/sonar:SonarQubeAnalysisProperties/sonar:Property[@Name='sonar.cs.vscoveragexml.reportsPaths']"
+        }
+        if ($coverageReport) {
+            $resultsPath = Join-Path $artifactRoot 'sonar-test-results'
+            $testArgs += @('--results-directory', $resultsPath, '--results-directory-layout', 'per-module',
+                           '--', '--coverage', '--coverage-output-format', 'xml', '--coverage-output', 'coverage.xml')
+        } else {
+            $testArgs += '--coverage'
+        }
+        dotnet test @testArgs
         exit $LASTEXITCODE
 
     - name: End Sonar Analysis
