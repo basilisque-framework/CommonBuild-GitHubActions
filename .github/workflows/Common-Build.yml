@@ -132,7 +132,7 @@ jobs:
       run: Write-Host $env:WORKFLOW_INPUTS
 
     - name: Checkout Repository
-      uses: actions/checkout@v6
+      uses: actions/checkout@v7.0
       with:
         fetch-depth: 0 # Shallow clones should be disabled for versioning and a better relevancy of sonar analysis
         persist-credentials: false
@@ -154,7 +154,7 @@ jobs:
 
     - &setup_dotnet
       name: Setup .NET
-      uses: actions/setup-dotnet@v5
+      uses: actions/setup-dotnet@v6.1
       with:
         dotnet-version: ${{ inputs.dotNetVersion }}
         dotnet-quality: 'ga'
@@ -209,14 +209,14 @@ jobs:
         "SDK: $sdk" >> $env:GITHUB_STEP_SUMMARY
 
     - name: Set up JDK for Sonar # necessary for Sonar
-      uses: actions/setup-java@v5
+      uses: actions/setup-java@v6.3
       if: inputs.sonarProjectKey != '' && inputs.sonarOrganization != ''
       with:
         java-version: 21
         distribution: 'zulu' # Alternative distribution options are available.
 
     - name: Cache SonarCloud packages
-      uses: actions/cache@v5
+      uses: actions/cache@v6.1
       if: inputs.sonarProjectKey != '' && inputs.sonarOrganization != ''
       with:
         path: ~/.sonar/cache
@@ -225,7 +225,7 @@ jobs:
 
     - name: Cache SonarCloud scanner
       id: cache-sonar-scanner
-      uses: actions/cache@v5
+      uses: actions/cache@v6.1
       if: inputs.sonarProjectKey != '' && inputs.sonarOrganization != ''
       with:
         path: .sonar/scanner
@@ -392,7 +392,7 @@ jobs:
 
     - name: Upload build state
       if: steps.state.outcome == 'success'
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@v7.0
       with:
         name: Build state-${{ steps.plan.outputs.id }}
         path: |
@@ -415,7 +415,7 @@ jobs:
     steps:
     - &checkout_built_commit
       name: Checkout built commit
-      uses: actions/checkout@v6
+      uses: actions/checkout@v7.0
       with:
         ref: ${{ needs.build.outputs.sha }}
         fetch-depth: 0
@@ -425,7 +425,7 @@ jobs:
 
     - &download_build_state
       name: Download build state
-      uses: actions/download-artifact@v8
+      uses: actions/download-artifact@v8.0
       with:
         name: Build state-${{ needs.build.outputs.id }}
         path: ${{ runner.temp }}/commonbuild-${{ needs.build.outputs.id }}
@@ -521,7 +521,7 @@ jobs:
 
     - name: Attach NuGet Artifacts to Workflow Run
       if: matrix.task == 'pack'
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@v7.0
       with:
         name: NuGet Packages-${{ needs.build.outputs.id }}
         path: ${{ inputs.artifactsPath }}/package/**/*.nupkg
@@ -541,7 +541,7 @@ jobs:
 
     - name: Attach published binaries to Workflow Run
       if: matrix.task == 'publish'
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@v7.0
       with:
         name: Artifacts-${{ needs.build.outputs.id }}
         path: ${{ runner.temp }}/commonbuild-${{ needs.build.outputs.id }}/publish.tar
@@ -566,14 +566,14 @@ jobs:
     - &download_nuget
       name: Download NuGet packages
       if: inputs.runDotnetPack
-      uses: actions/download-artifact@v8
+      uses: actions/download-artifact@v8.0
       with:
         name: NuGet Packages-${{ needs.build.outputs.id }}
         path: ${{ inputs.artifactsPath }}/package
 
     - name: Download published binaries
       if: inputs.runDotnetPublish
-      uses: actions/download-artifact@v8
+      uses: actions/download-artifact@v8.0
       with:
         name: Artifacts-${{ needs.build.outputs.id }}
         path: ${{ runner.temp }}/commonbuild-${{ needs.build.outputs.id }}
@@ -606,7 +606,7 @@ jobs:
     - name: Upload verification test reports
       id: upload_test_reports
       if: ${{ !cancelled() && (steps.verify_repository.outcome == 'success' || steps.verify_repository.outcome == 'failure') }}
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@v7.0
       with:
         name: Verification Test Reports-${{ needs.build.outputs.id }}
         path: ${{ runner.temp }}/commonbuild-${{ needs.build.outputs.id }}-test-results/**/*.trx
@@ -661,7 +661,7 @@ jobs:
 
     - name: Download build state for a release without NuGet packages
       if: '!inputs.runDotnetPack'
-      uses: actions/download-artifact@v8
+      uses: actions/download-artifact@v8.0
       with:
         name: Build state-${{ needs.build.outputs.id }}
         path: ${{ runner.temp }}/commonbuild-${{ needs.build.outputs.id }}
@@ -756,7 +756,7 @@ jobs:
 
     - name: Create Git Tag
       if: steps.versioning.outputs.version != ''
-      uses: actions/github-script@v9
+      uses: actions/github-script@v9.0
       env:
         RELEASE_TAG: v${{ steps.versioning.outputs.version }}
         BUILT_SHA: ${{ steps.versioning.outputs.sha }}
@@ -846,7 +846,7 @@ jobs:
     - *download_nuget
 
     - name: Create GitHub Release
-      uses: softprops/action-gh-release@v3
+      uses: softprops/action-gh-release@v3.0
       with:
         files: ${{ inputs.artifactsPath }}/package/**/*.nupkg
         fail_on_unmatched_files: false
